@@ -1,9 +1,16 @@
-import { Box, Stack } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import React from "react";
 import { VideoCard, ChannelCard, Loader } from "./";
+import { getErrorMessage } from "../utils/fetchFromAPI";
 
-const Videos = ({ videos, direction }) => {
-  if (!videos?.length) return <Loader />;
+const Message = ({ text }) => (
+  <Typography sx={{ color: "gray", p: 2 }}>{text}</Typography>
+);
+
+const Videos = ({ videos, direction, loading, error }) => {
+  if (loading) return <Loader />;
+  if (error) return <Message text={getErrorMessage(error)} />;
+  if (!videos?.length) return <Message text="No results found." />;
 
   return (
     <Stack
@@ -13,9 +20,9 @@ const Videos = ({ videos, direction }) => {
       gap={2}
     >
       {videos.map((item, idx) => (
-        <Box key={idx}>
-          {item.id.videoId && <VideoCard video={item} />}
-          {item.id.channelId && <ChannelCard channelDetail={item} />}
+        <Box key={item.id?.videoId || item.id?.channelId || idx}>
+          {item.id?.videoId && <VideoCard video={item} />}
+          {item.id?.channelId && <ChannelCard channelDetail={item} />}
         </Box>
       ))}
     </Stack>

@@ -1,26 +1,22 @@
-// eslint-disable-next-line
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { Sidebar, Videos } from "./";
-import { fetchFromAPI } from "./../utils/fetchFromAPI";
+import { useFetch } from "../hooks/useFetch";
 
 const Feed = () => {
   const [selectedCategory, setSelectedCategory] = useState("New");
-  const [videos, setVideos] = useState([]);
-
-  useEffect(() => {
-    fetchFromAPI(`search?part=snippet&q=${selectedCategory}`).then((data) =>
-      setVideos(data.items)
-    );
-  }, [selectedCategory]);
+  const { data, loading, error } = useFetch("search", {
+    part: "snippet",
+    q: selectedCategory,
+  });
 
   return (
-    <Stack sx={{ flexDirection: { sx: "column", md: "row" } }}>
+    <Stack sx={{ flexDirection: { xs: "column", md: "row" } }}>
       <Box
         sx={{
-          height: { sx: "auto", md: "92vh" },
+          height: { xs: "auto", md: "92vh" },
           borderRight: "1px solid #3d3d3d",
-          px: { sx: 0, md: 2 },
+          px: { xs: 0, md: 2 },
         }}
       >
         <Sidebar
@@ -33,7 +29,7 @@ const Feed = () => {
           variant="body2"
           sx={{ mt: 1.5, color: "#fff" }}
         >
-          Copyright 2023 Harsh Athavale
+          Copyright {new Date().getFullYear()} Harsh Athavale
         </Typography>
       </Box>
 
@@ -46,7 +42,7 @@ const Feed = () => {
         >
           {selectedCategory} <span style={{ color: "#F31503" }}>Videos</span>
         </Typography>
-        <Videos videos={videos} />
+        <Videos videos={data?.items} loading={loading} error={error} />
       </Box>
     </Stack>
   );

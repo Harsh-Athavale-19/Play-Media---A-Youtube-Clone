@@ -6,14 +6,14 @@ import {
   demoVideoTitle,
   demoChannelUrl,
   demoChannelTitle,
+  demoThumbnailUrl,
 } from "./../utils/constants";
+import { decodeHtml, truncate } from "../utils/fetchFromAPI";
 
-const VideoCard = ({
-  video: {
-    id: { videoId },
-    snippet,
-  },
-}) => {
+const VideoCard = ({ video: { id, snippet } }) => {
+  const videoId = id?.videoId;
+  const title = truncate(decodeHtml(snippet?.title || demoVideoTitle));
+
   return (
     <Card
       sx={{
@@ -25,8 +25,20 @@ const VideoCard = ({
       {/* Card Image  */}
       <Link to={videoId ? `/video/${videoId}` : demoVideoUrl}>
         <CardMedia
-          image={snippet?.thumbnails?.high?.url}
-          alt={snippet?.title}
+          component="img"
+          image={
+            snippet?.thumbnails?.high?.url ||
+            snippet?.thumbnails?.medium?.url ||
+            snippet?.thumbnails?.default?.url ||
+            demoThumbnailUrl
+          }
+          alt={title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.onerror = null; // avoid loop
+            e.currentTarget.src = demoThumbnailUrl;
+          }}
           sx={{ width: { xs: "100%", sm: "358px", md: "320px" }, height: 180 }}
         />
       </Link>
@@ -35,15 +47,13 @@ const VideoCard = ({
         {/* Video Title in card content */}
         <Link to={videoId ? `/video/${videoId}` : demoVideoUrl}>
           <Typography variant="subtitle1" fontWeight="bold" color="#FFF">
-            {snippet?.title.slice(0, 60) || demoVideoTitle.slice(0, 60)}
+            {title}
           </Typography>
         </Link>
         {/* Channel Name in card content */}
         <Link
           to={
-            snippet?.channelId
-              ? `/channel/${snippet?.channelId}`
-              : demoChannelUrl
+            snippet?.channelId ? `/channel/${snippet.channelId}` : demoChannelUrl
           }
         >
           <Typography variant="subtitle2" fontWeight="bold" color="gray">

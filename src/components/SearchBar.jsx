@@ -9,9 +9,11 @@ const SearchBar = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const term = searchTerm.trim();
 
-    if (searchTerm) {
-      navigate(`/search/${searchTerm}`);
+    if (term) {
+      // encode so "C++", "a/b", "#tag" etc. don't break the URL
+      navigate(`/search/${encodeURIComponent(term)}`);
       setSearchTerm("");
     }
   };
@@ -31,11 +33,12 @@ const SearchBar = () => {
       <input
         className="search-bar"
         placeholder="Search..."
+        aria-label="Search videos"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      <IconButton type="submit" sx={{ p: "10px", color: "red" }}>
+      <IconButton type="submit" aria-label="Search" sx={{ p: "10px", color: "red" }}>
         <Search />
       </IconButton>
     </Paper>

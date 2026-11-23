@@ -14,6 +14,7 @@ const Navbar = () => {
         position: "sticky",
         background: "#000",
         top: 0,
+        zIndex: 100,
         justifyContent: "space-between",
       }}
     >

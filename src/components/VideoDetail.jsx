@@ -1,34 +1,40 @@
-import React, { useEffect, useState } from "react";
-import ReactPlayer from "react-player";
+import React from "react";
+import ReactPlayer from "react-player/youtube";
 import { Link, useParams } from "react-router-dom";
 import { Typography, Box, Stack } from "@mui/material";
 import { CheckCircle } from "@mui/icons-material";
 import { Loader, Videos } from "./";
-import { fetchFromAPI } from "../utils/fetchFromAPI";
+import { useFetch } from "../hooks/useFetch";
+import { getErrorMessage, decodeHtml } from "../utils/fetchFromAPI";
 
 const VideoDetail = () => {
-  const [videoDetail, setVideoDetail] = useState(null);
-  const [videos, setVideos] = useState(null);
   const { id } = useParams();
+  const { data, loading, error } = useFetch("videos", {
+    part: "snippet,statistics",
+    id,
+  });
+  // Related videos load separately: if they fail, the main video still plays.
+  const related = useFetch("search", {
+    part: "snippet",
+    relatedToVideoId: id,
+    type: "video",
+  });
 
-  useEffect(() => {
-    // Fetching Video Detail and Main Video
-    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`).then((data) =>
-      setVideoDetail(data.items[0])
+  const videoDetail = data?.items?.[0];
+
+  if (loading) return <Loader />;
+
+  if (error || !videoDetail?.snippet)
+    return (
+      <Box minHeight="95vh" p={4}>
+        <Typography color="#fff" variant="h6">
+          {error ? getErrorMessage(error) : "Video not found."}
+        </Typography>
+      </Box>
     );
 
-    // Fetching Related Videos to main Video
-    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then(
-      (data) => setVideos(data.items)
-    );
-  }, [id]);
-
-  if (!videoDetail?.snippet) return <Loader />;
-
-  const {
-    snippet: { title, channelId, channelTitle },
-    statistics: { viewCount, likeCount },
-  } = videoDetail;
+  const { title, channelId, channelTitle } = videoDetail.snippet;
+  const { viewCount, likeCount } = videoDetail.statistics || {};
 
   return (
     <Box minHeight="95vh">
@@ -41,7 +47,7 @@ const VideoDetail = () => {
               controls
             />
             <Typography color="#fff" variant="h5" fontWeight="bold" p={2}>
-              {title}
+              {decodeHtml(title)}
             </Typography>
             <Stack
               direction="row"
@@ -52,7 +58,7 @@ const VideoDetail = () => {
             >
               <Link to={`/channel/${channelId}`}>
                 <Typography
-                  variant={{ sm: "subtitle1", md: "h6" }}
+                  sx={{ typography: { sm: "subtitle1", md: "h6" } }}
                   color="#fff"
                 >
                   {channelTitle}
@@ -62,12 +68,17 @@ const VideoDetail = () => {
                 </Typography>
               </Link>
               <Stack direction="row" gap="20px" alignItems="center">
-                <Typography variant="body1" sx={{ opacity: 0.7 }}>
-                  {parseInt(viewCount).toLocaleString()} Views
-                </Typography>
-                <Typography variant="body1" sx={{ opacity: 0.7 }}>
-                  {parseInt(likeCount).toLocaleString()} Likes
-                </Typography>
+                {viewCount && (
+                  <Typography variant="body1" sx={{ opacity: 0.7 }}>
+                    {parseInt(viewCount).toLocaleString()} Views
+                  </Typography>
+                )}
+                {/* likeCount is missing when the owner hides likes */}
+                {likeCount && (
+                  <Typography variant="body1" sx={{ opacity: 0.7 }}>
+                    {parseInt(likeCount).toLocaleString()} Likes
+                  </Typography>
+                )}
               </Stack>
             </Stack>
           </Box>
@@ -78,7 +89,12 @@ const VideoDetail = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Videos videos={videos} direction="column" />
+          <Videos
+            videos={related.data?.items}
+            loading={related.loading}
+            error={related.error}
+            direction="column"
+          />
         </Box>
       </Stack>
     </Box>

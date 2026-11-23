@@ -1,26 +1,16 @@
-import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Box } from "@mui/material";
 import { Videos, ChannelCard } from "./";
-import { fetchFromAPI } from "./../utils/fetchFromAPI";
+import { useFetch } from "../hooks/useFetch";
 
 const ChannelDetail = () => {
-  const [channelDetail, setChannelDetail] = useState(null);
-  const [videos, setVideos] = useState([]);
   const { id } = useParams();
-
-  useEffect(() => {
-    // Fetch Channel Details
-    fetchFromAPI(`channels?part=snippet&id=${id}`).then((data) =>
-      setChannelDetail(data?.items[0])
-    );
-    // Fetch Channel Videos
-    fetchFromAPI(`search?channelId=${id}&part=snippet&order=date`).then(
-      (data) => setVideos(data?.items)
-    );
-  }, [id]);
-
-  console.log(channelDetail, videos);
+  const { data: channelData } = useFetch("channels", { part: "snippet", id });
+  const {
+    data: videoData,
+    loading,
+    error,
+  } = useFetch("search", { channelId: id, part: "snippet", order: "date" });
 
   return (
     <Box minHeight="95vh">
@@ -34,13 +24,16 @@ const ChannelDetail = () => {
           }}
         />
         {/* margin top will only be used when send through props */}
-        <ChannelCard channelDetail={channelDetail} marginTop={"-110px"} />
+        <ChannelCard
+          channelDetail={channelData?.items?.[0]}
+          marginTop={"-110px"}
+        />
       </Box>
 
       <Box display="flex" p="2">
         <Box sx={{ mr: { sm: "100px" } }} />
         {/* Videos of Specific Channel */}
-        <Videos videos={videos} />
+        <Videos videos={videoData?.items} loading={loading} error={error} />
       </Box>
     </Box>
   );
