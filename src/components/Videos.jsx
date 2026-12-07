@@ -20,7 +20,10 @@ const Videos = ({ videos, direction, loading, error }) => {
       gap={2}
     >
       {videos.map((item, idx) => (
-        <Box key={item.id?.videoId || item.id?.channelId || idx}>
+        <Box
+          key={item.id?.videoId || item.id?.channelId || idx}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
           {item.id?.videoId && <VideoCard video={item} />}
           {item.id?.channelId && <ChannelCard channelDetail={item} />}
         </Box>

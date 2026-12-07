@@ -50,8 +50,9 @@ const VideoDetail = () => {
               {decodeHtml(title)}
             </Typography>
             <Stack
-              direction="row"
+              direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
+              gap={1}
               sx={{ color: "#fff" }}
               py={1}
               px={2}
