@@ -27,6 +27,10 @@ const SearchBar = () => {
         border: "1px solid #e3e3e3",
         pl: 2,
         boxShadow: "none",
+        display: "flex",
+        alignItems: "center",
+        flex: { xs: 1, sm: "0 1 420px" },
+        minWidth: 0,
         mr: { sm: 5 },
       }}
     >

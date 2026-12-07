@@ -1,5 +1,5 @@
 import React from "react";
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { Link } from "react-router-dom";
 import { logo } from "./../utils/constants";
 import SearchBar from "./SearchBar";
@@ -9,8 +9,9 @@ const Navbar = () => {
     <Stack
       direction="row"
       alignItems="center"
-      p={2}
       sx={{
+        p: { xs: 1.5, sm: 2 },
+        gap: { xs: 1.5, sm: 2 },
         position: "sticky",
         background: "#000",
         top: 0,
@@ -18,8 +19,13 @@ const Navbar = () => {
         justifyContent: "space-between",
       }}
     >
-      <Link to="/" style={{ display: "flex", alignItems: "center" }}>
-        <img src={logo} alt="logo" height={45} />
+      <Link to="/" style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+        <Box
+          component="img"
+          src={logo}
+          alt="logo"
+          sx={{ height: { xs: 32, sm: 45 }, width: "auto" }}
+        />
       </Link>
       <SearchBar />
     </Stack>
